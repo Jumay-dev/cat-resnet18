@@ -1,0 +1,9 @@
+.venv/
+.omx/
+__pycache__/
+.DS_Store
+data/**/*
+!data/**/
+!data/**/.gitkeep
+*.pt
+*.pth
