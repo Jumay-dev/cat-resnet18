@@ -1,0 +1,4 @@
+Cat Individual Images v1, KUAN-TING (timost1234). Photographs collected by Tzu-Yuan Lin.
+https://www.kaggle.com/datasets/timost1234/cat-individuals
+CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+Target ID 0454. HEIC originals converted to oriented JPEG up to 1600 px. Original filename stems retained. Target photos split by capture date. Other cats use original files and distinct IDs.

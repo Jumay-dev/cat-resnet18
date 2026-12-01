@@ -7,3 +7,5 @@ data/**/*
 !data/**/.gitkeep
 *.pt
 *.pth
+!/cat.pt
+!/data/SOURCE.txt
