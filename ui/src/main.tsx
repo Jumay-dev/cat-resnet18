@@ -29,6 +29,22 @@ function App() {
     const active = urls.current
     return () => { for (const url of active) URL.revokeObjectURL(url) }
   }, [])
+  useEffect(() => {
+    const dialog = gallery.current
+    if (!dialog) return
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue
+        const image = entry.target as HTMLImageElement
+        image.src = image.dataset.src!
+        observer.unobserve(image)
+      }
+    }, { root: dialog })
+    // Keep loaded tiles mounted so reopening the dialog reuses their images.
+    dialog.querySelectorAll('img[data-src]:not([src])').forEach(image => observer.observe(image))
+    return () => observer.disconnect()
+  }, [uploads])
+
   const busy = status === 'Preparing…' || status === 'Checking…'
 
   function addFile(file?: File) {
@@ -118,7 +134,7 @@ function App() {
             <div className="grid">{[...uploads, ...photos].map(photo =>
               <button key={photo.url} aria-label={'Select photo ' + photo.id} aria-pressed={draft.url === photo.url}
                 onClick={() => setDraft(photo)}>
-                <img src={photo.url} loading="lazy" alt=""/><small>{photo.id}</small>
+                <img data-src={photo.url} decoding="async" alt=""/><small>{photo.id}</small>
               </button>)}</div>
             <footer><button className="check" onClick={confirm}>Select</button></footer>
           </div>
