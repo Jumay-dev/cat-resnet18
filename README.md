@@ -47,3 +47,7 @@ The first training run downloads the pretrained weights into the PyTorch cache. 
 From the repository root, start the inference service with `.venv/bin/python inference_server.py`.
 In a second terminal run `cd ui && npm ci && npm run dev`, then open the local URL printed by Vite.
 Each click on Check runs the selected gallery photo through the loaded checkpoint. The reference photo shows the target cat.
+
+To try your own photo, open the left square, upload a JPEG, PNG, or WebP, and click **Select**. The backend normalizes the image in memory and returns the prepared input to the browser. **Check** runs a fresh prediction each time. Reloading the page clears uploaded photos from the gallery. Uploads are limited to 10 MiB and 24 megapixels.
+
+The physical server runs Caddy from the deployment directory containing the `source` checkout. Its [Caddyfile](deploy/Caddyfile) forwards both API routes to the inference service.

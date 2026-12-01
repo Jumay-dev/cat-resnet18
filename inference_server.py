@@ -1,9 +1,65 @@
-"""Serve live predictions for the local photo gallery."""
+"""Serve live predictions and prepare uploads entirely in memory."""
+import io
 import json
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
-from cat import CLASSES, classify, load_classifier, torch
+from PIL import Image, ImageOps
+from cat import CLASSES, WEIGHTS, classify, classify_tensor, load_classifier, torch
+
+
+MAX_UPLOAD = 10 * 1024 * 1024
+TENSOR_SHAPE = (3, 224, 224)
+TENSOR_BYTES = 3 * 224 * 224 * 4
+
+
+class Handler(BaseHTTPRequestHandler):
+    def reply(self, body, content_type):
+        self.send_response(200)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_POST(self):
+        prepare = self.path == "/api/prepare"
+        if not prepare and self.path != "/api/check":
+            return self.send_error(404)
+        binary = self.headers.get_content_type() == "application/octet-stream"
+        limit = MAX_UPLOAD if prepare else TENSOR_BYTES if binary else 512
+        try:
+            size = int(self.headers.get("Content-Length", "0"))
+            if size > limit:
+                return self.send_error(413)
+            if size <= 0 or (binary and not prepare and size != TENSOR_BYTES):
+                return self.send_error(400)
+            body = self.rfile.read(size)
+            if len(body) != size:
+                return self.send_error(400)
+            if prepare:
+                with Image.open(io.BytesIO(body), formats=("JPEG", "PNG", "WEBP")) as image:
+                    if image.width * image.height > 24_000_000:
+                        return self.send_error(413)
+                    rgb = ImageOps.exif_transpose(image).convert("RGB")
+                    tensor = WEIGHTS.transforms()(rgb)
+                return self.reply(tensor.numpy().astype("<f4", copy=False).tobytes(),
+                                  "application/octet-stream")
+            if binary:
+                tensor = torch.frombuffer(bytearray(body), dtype=torch.float32).reshape(TENSOR_SHAPE)
+                if not torch.isfinite(tensor).all() or tensor.abs().max() > 3:
+                    return self.send_error(400)
+                label, score = classify_tensor(model, tensor, device)
+            else:
+                photo = photos.get(body.decode())
+                if photo is None:
+                    return self.send_error(404)
+                label, score = classify(model, photo, device)
+        except (ValueError, OSError, SyntaxError, Image.DecompressionBombError):
+            return self.send_error(400, "Could not read photo")
+        except RuntimeError:
+            return self.send_error(500, "Prediction failed")
+        self.reply(json.dumps({"label": label, "score": score}).encode(), "application/json")
 
 
 if __name__ == "__main__":
@@ -18,30 +74,4 @@ if __name__ == "__main__":
     }
     device = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
     model = load_classifier(root / "cat.pt", device)
-
-    class Handler(BaseHTTPRequestHandler):
-        def do_POST(self):
-            if self.path != "/api/check":
-                return self.send_error(404)
-            try:
-                size = int(self.headers.get("Content-Length", "0"))
-                if not 0 < size <= 512:
-                    return self.send_error(400)
-                photo = photos.get(self.rfile.read(size).decode())
-            except ValueError:
-                return self.send_error(400)
-            if photo is None:
-                return self.send_error(404)
-            try:
-                label, score = classify(model, photo, device)
-            except (OSError, RuntimeError):
-                return self.send_error(500, "Prediction failed")
-            body = json.dumps({"label": label, "score": score}).encode()
-            self.send_response(200)
-            self.send_header("Content-Type", "application/json")
-            self.send_header("Cache-Control", "no-store")
-            self.send_header("Content-Length", str(len(body)))
-            self.end_headers()
-            self.wfile.write(body)
-
     HTTPServer(("127.0.0.1", 8765), Handler).serve_forever()

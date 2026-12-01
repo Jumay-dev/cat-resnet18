@@ -72,7 +72,11 @@ def load_classifier(checkpoint, device):
 
 
 def classify(model, path, device):
-    image = WEIGHTS.transforms()(load_image(path)).unsqueeze(0).to(device)
+    return classify_tensor(model, WEIGHTS.transforms()(load_image(path)), device)
+
+
+def classify_tensor(model, tensor, device):
+    image = tensor.unsqueeze(0).to(device)
     with torch.inference_mode():
         scores = model(image).softmax(1)[0].tolist()
     winner = max(range(len(scores)), key=scores.__getitem__)
