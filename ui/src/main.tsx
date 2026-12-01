@@ -16,13 +16,6 @@ const reference = photos.find(photo => photo.id === '0454_195') ?? photos.find(p
 type Photo = { url: string; id: string; key: string; file?: File }
 const first = photos.find(photo => photo.id.startsWith('0315_')) ?? photos[0]
 
-function CatMark() {
-  return <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-    <path d="M4 6 12 10Q16 8 20 10L28 6V19C28 30 4 30 4 19Z" fill="currentColor"/>
-    <path d="M10 17h2m8 0h2m-7 4 1 1 1-1" stroke="#fbfbef" strokeWidth="2" strokeLinecap="round"/>
-  </svg>
-}
-
 function App() {
   const [selected, select] = useState<Photo>(first)
   const [status, setStatus] = useState<'Ready' | 'Checking…' | 'Yes' | 'No' | 'Check failed' | 'Preparing…' | 'Preparation failed'>('Ready')
@@ -83,31 +76,33 @@ function App() {
   }
 
   return <>
-    <header><div className="brand"><CatMark/> Cat Index</div><span className="micro">Photo comparison</span></header>
+    <header>
+      <a className="brand" href="https://jumaydevs.uz"><img src="/jumay-devs.webp" alt=""/><span>Jumay<b>Devs</b></span></a>
+      <span className="product">Cat Index</span>
+    </header>
     <main>
+      <div className="model-label">ResNet-18 <span> / </span> Binary classifier</div>
       <h1>Same <i>cat?</i></h1>
-      <p className="intro">Choose a photo and compare it with the reference cat.</p>
+      <p className="intro">Choose a photo. The classifier predicts whether it shows the reference cat.</p>
       {reference && selected ? <>
         <div className="pair">
           <figure>
-            <figcaption>Selected photo</figcaption>
+            <figcaption>Selected photo <small>{selected.id}</small></figcaption>
             <button className="frame selectable" disabled={busy} aria-label="Choose a cat photo" aria-haspopup="dialog" onClick={() => { setDraft(selected); setError(''); gallery.current?.showModal() }}>
               <img src={selected.url} alt={'Selected cat, photo ' + selected.id}/>
               {status === 'Preparing…' && <span className="preparing"><span className="spinner"/>Preparing photo…</span>}
               <span className="change" hidden={status === 'Preparing…'}><span aria-hidden="true">⊞</span> Change photo</span>
             </button>
-            <small>{selected.id}</small>
           </figure>
-          <span className="is">is</span>
+          <span className="is" aria-hidden="true">is</span>
           <figure>
-            <figcaption>Reference cat</figcaption>
+            <figcaption>Reference cat <small>{reference.id}</small></figcaption>
             <div className="frame"><img src={reference.url} alt={'Reference cat, photo ' + reference.id}/></div>
-            <small>{reference.id}</small>
           </figure>
         </div>
         <section className="controls" aria-label="Comparison">
           <button className="check" disabled={busy || (Boolean(selected.file) && !prepared.current)} onClick={check}>Check</button>
-          <div className="result"><span className="micro">Status</span><strong role="status" data-state={status}>{status}</strong></div>
+          <div className="result"><span className="micro">Prediction</span><strong role="status" data-state={status}>{status}</strong></div>
         </section>
         {status === 'Preparation failed' && <p className="note">Choose a JPEG, PNG, or WebP up to 10 MB and 24 megapixels, then select it again.</p>}
         <dialog ref={gallery} aria-labelledby="gallery-title" onClick={e => { if (e.target === gallery.current) gallery.current.close() }}>
