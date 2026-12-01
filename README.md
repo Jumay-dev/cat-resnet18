@@ -2,6 +2,10 @@
 
 A local two-class photo classifier. It starts with ImageNet weights, freezes the ResNet-18 backbone, and trains a new classification layer. Use pictures with one clearly visible cat.
 
+![Cat Index comparing two photos of the target cat with a Yes prediction](docs/photo-comparison.png)
+
+Photos by Tzu-Yuan Lin, from [Cat Individual Images](data/SOURCE.txt).
+
 ## Prepare your photos
 
 | Folder | Contents |
@@ -36,4 +40,10 @@ python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 ```
 
-The first training run downloads the pretrained weights into the PyTorch cache. The script uses Apple Metal when available and otherwise runs on CPU. Photos in `data/`, checkpoints, and the virtual environment are ignored by Git.
+The first training run downloads the pretrained weights into the PyTorch cache. The script uses Apple Metal when available and otherwise runs on CPU. The sample photos and trained `cat.pt` are included in the repository. Additional photos, checkpoints, and the virtual environment are ignored by default.
+
+## Run the photo comparison UI
+
+From the repository root, start the inference service with `.venv/bin/python inference_server.py`.
+In a second terminal run `cd ui && npm ci && npm run dev`, then open the local URL printed by Vite.
+Each click on Check runs the selected gallery photo through the loaded checkpoint. The reference photo shows the target cat.

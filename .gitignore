@@ -9,3 +9,6 @@ data/**/*
 *.pth
 !/cat.pt
 !/data/SOURCE.txt
+
+/ui/node_modules/
+/ui/dist/

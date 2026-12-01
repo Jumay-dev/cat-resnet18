@@ -65,15 +65,23 @@ def train(args, device):
     print(f"Best checkpoint: {args.output}")
 
 
-def predict(args, device):
+def load_classifier(checkpoint, device):
     model = model_with_head()
-    model.load_state_dict(torch.load(args.model, map_location="cpu", weights_only=True))
-    model.to(device).eval()
-    image = WEIGHTS.transforms()(load_image(args.image)).unsqueeze(0).to(device)
+    model.load_state_dict(torch.load(checkpoint, map_location="cpu", weights_only=True))
+    return model.to(device).eval()
+
+
+def classify(model, path, device):
+    image = WEIGHTS.transforms()(load_image(path)).unsqueeze(0).to(device)
     with torch.inference_mode():
         scores = model(image).softmax(1)[0].tolist()
     winner = max(range(len(scores)), key=scores.__getitem__)
-    print(f"{CLASSES[winner]}  (model score {scores[winner]:.1%})")
+    return CLASSES[winner], scores[winner]
+
+
+def predict(args, device):
+    label, score = classify(load_classifier(args.model, device), args.image, device)
+    print(f"{label}  (model score {score:.1%})")
 
 
 def positive_int(value):
