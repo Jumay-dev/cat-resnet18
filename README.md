@@ -53,3 +53,11 @@ Each click on Check runs the selected gallery photo through the loaded checkpoin
 To try your own photo, open the left square, upload a JPEG, PNG, or WebP, and click **Select**. The backend normalizes the image in memory and returns the prepared input to the browser. **Check** runs a fresh prediction each time. Reloading the page clears uploaded photos from the gallery. Uploads are limited to 10 MiB and 24 megapixels.
 
 The physical server runs Caddy from the deployment directory containing the `source` checkout. Its [Caddyfile](deploy/Caddyfile) forwards both API routes to the inference service.
+
+## Identify an enrolled cat
+
+In **Which cat?**, choose a gallery photo or upload one and click **Check**. The B triplet encoder compares the photo with cats 0185, 0190, and 0454. It picks the highest calibration-standardized similarity and displays **Unknown** if that candidate falls below its own cosine cutoff. The separate **Same cat?** check still uses the binary classifier.
+
+The service loads the trained identity head, enrollment centroids, and cutoffs from `identity-b.pt`. This bundle requires the included `cat.pt`. If you train your own binary classifier, save it to a different path using `--output` to preserve the matching backbone.
+
+B correctly accepted 26 of 30 held-out known photos, rejected four, and assigned zero wrong identities. On the larger unfamiliar-cat validation set it incorrectly accepted 16 of 200 (8%, exact 95% interval 4.64%–12.67%). These results use the original 85-identity calibration. [Evaluation and encoder comparison](docs/identity-validation.md)

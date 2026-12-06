@@ -5,7 +5,8 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 from PIL import Image, ImageOps
-from cat import CLASSES, WEIGHTS, classify, classify_tensor, load_classifier, torch
+from cat import CLASSES, WEIGHTS, classify_tensor, load_classifier, load_image, torch
+from identity_runtime import identify, load_identity_model
 
 
 MAX_UPLOAD = 10 * 1024 * 1024
@@ -49,17 +50,18 @@ class Handler(BaseHTTPRequestHandler):
                 tensor = torch.frombuffer(bytearray(body), dtype=torch.float32).reshape(TENSOR_SHAPE)
                 if not torch.isfinite(tensor).all() or tensor.abs().max() > 3:
                     return self.send_error(400)
-                label, score = classify_tensor(model, tensor, device)
             else:
                 photo = photos.get(body.decode())
                 if photo is None:
                     return self.send_error(404)
-                label, score = classify(model, photo, device)
+                tensor = WEIGHTS.transforms()(load_image(photo))
+            label, score = classify_tensor(model, tensor, device)
+            match = identify(encoder, gallery, tensor, device)
         except (ValueError, OSError, SyntaxError, Image.DecompressionBombError):
             return self.send_error(400, "Could not read photo")
         except RuntimeError:
             return self.send_error(500, "Prediction failed")
-        self.reply(json.dumps({"label": label, "score": score}).encode(), "application/json")
+        self.reply(json.dumps({"label": label, "score": score, "embedding": match}).encode(), "application/json")
 
 
 if __name__ == "__main__":
@@ -72,6 +74,10 @@ if __name__ == "__main__":
         for path in (data / split / label).glob("*")
         if path.suffix.lower() in {".jpg", ".jpeg", ".png"} and path.is_file()
     }
+    for path in (data / "identity_pilot/test/known").glob("*/*"):
+        if path.suffix.lower() in {".jpg", ".jpeg", ".png"}:
+            photos[path.relative_to(data).as_posix()] = path
     device = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
     model = load_classifier(root / "cat.pt", device)
+    encoder, gallery = load_identity_model(model, root / "cat.pt", root / "identity-b.pt", device)
     HTTPServer(("127.0.0.1", 8765), Handler).serve_forever()
