@@ -18,17 +18,17 @@ button:focus-visible, a:focus-visible, .upload:focus-within { outline: 3px solid
 header { min-height: 62px; display: flex; align-items: center; gap: 20px; padding: 8px clamp(18px, 5vw, 84px); background: #141c14; border-bottom: 1px solid var(--line) }
 .brand { display: inline-flex; align-items: center; gap: 8px; color: var(--white); text-decoration: none; font-weight: 730; font-size: 24px; letter-spacing: -.05em }
 .brand img { width: 44px; height: 44px }
-.brand b, h1 i { color: var(--leaf) }
+.brand b, h1 i, .experiment-title i { color: var(--leaf) }
 .product { padding-left: 20px; border-left: 1px solid var(--line); font-size: 15px; color: var(--muted) }
 main { width: min(790px, calc(100% - 32px)); margin: clamp(24px, 4vh, 46px) auto 32px }
 .model-label,.micro,small { font: 500 12px/1.4 "IBM Plex Mono", ui-monospace, monospace }
 .model-label,.micro { text-transform: uppercase; letter-spacing: .12em }
-.model-label,h1,.intro,.note { text-align: center }
+.model-label,h1,.experiment-title,.intro,.note { text-align: center }
 .model-label { color: var(--leaf) }
 .model-label span { margin: 0 5px; color: var(--muted) }
 h1,h2 { margin: 0; line-height: 1.08; letter-spacing: -.058em }
-h1 { font-size: clamp(44px,6.4vw,76px); margin-top: 7px; font-weight: 700 }
-h1 i { font-style: normal }
+h1,.experiment-title { font-size: clamp(44px,6.4vw,76px); margin-top: 7px; font-weight: 700 }
+h1 i,.experiment-title i { font-style: normal }
 .intro { color: var(--muted); margin: 9px auto 24px; text-wrap: balance }
 .pair { display: grid; grid-template-columns: minmax(0,1fr) 52px minmax(0,1fr); align-items: center; padding: clamp(10px,2vw,22px); background: var(--surface); border: 1px solid var(--line); border-radius: 16px }
 figure { margin: 0; min-width: 0 }
@@ -80,3 +80,22 @@ h2 { font-size: 28px; margin-bottom: 4px }
   .change { left: 5px; bottom: 5px; font-size: 11px; padding: 4px 6px; gap: 3px }
   .is { font-size: 15px }
 }
+.embedding-map { margin: 20px 0; color: var(--muted) }
+.embedding-map summary { cursor: pointer }
+.embedding-map img { width: 100%; margin-top: 14px; border-radius: 8px }
+.experiment + .experiment { border-top: 1px solid var(--line); margin-top: 44px; padding-top: 36px }
+.experiment-title { margin-bottom: 0 }
+.group-title { display: block; margin-bottom: 9px; font-size: 14px; font-weight: 600 }
+.enrolled-photos { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px }
+.enrolled-photos img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 6px }
+.enrolled-photos figcaption { display: block; text-align: center; margin: 4px 0; font: 12px ui-monospace,monospace }
+.gallery-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 14px 20px 0 }
+.gallery-filters input[type=search] { flex: 1 1 200px; min-width: 0; padding: 8px; border: 1px solid var(--line); border-radius: 5px; background: var(--ground); color: inherit; font: inherit }
+.gallery-filters label { font-size: 14px }
+@media (max-width: 560px) {
+  .enrolled-photos { grid-template-columns: 1fr; gap: 4px }
+  .enrolled-photos figure { display: flex; align-items: center; gap: 8px }
+  .enrolled-photos img { width: clamp(32px,10vw,52px) }
+}
+.map-model { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 14px }
+.map-model select { padding: 6px; color: var(--white); background: var(--surface); border: 1px solid var(--line); border-radius: 5px; font: inherit }
